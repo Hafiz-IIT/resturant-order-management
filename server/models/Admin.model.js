@@ -14,8 +14,19 @@ adminSchema.pre('save', async function hashPassword() {
   }
 });
 
-adminSchema.methods.verifyPassword = function verifyPassword(candidate) {
-  return bcrypt.compare(candidate, this.password);
+adminSchema.methods.verifyPassword = async function verifyPassword(candidate) {
+  if (/^\\$2[aby]\\$/.test(this.password)) {
+    return bcrypt.compare(candidate, this.password);
+  }
+  // One-time compatibility path for legacy plaintext records: upgrade on successful login.
+  const stored = Buffer.from(this.password);
+  const supplied = Buffer.from(candidate);
+  const matches = stored.length === supplied.length && require('crypto').timingSafeEqual(stored, supplied);
+  if (matches) {
+    this.password = candidate;
+    await this.save();
+  }
+  return matches;
 };
 
 module.exports = mongoose.model('Admin', adminSchema);
