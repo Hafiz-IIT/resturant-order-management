@@ -2,7 +2,7 @@
 
 <p align="center"><strong>Full-Stack Restaurant Operations Backend</strong><br/><sub>Menu management, order lifecycle, feedback and protected administration.</sub></p>
 
-<p align="center"><img src="https://img.shields.io/badge/stack-Node.js%20%7C%20Express%20%7C%20MongoDB-green" alt="Stack"/> <img src="https://img.shields.io/badge/auth-JWT-blue" alt="JWT"/> <img src="https://img.shields.io/badge/status-student%20software%20project-purple" alt="Status"/></p>
+<p align="center"><img src="https://img.shields.io/badge/stack-Node.js%20%7C%20Express%20%7C%20MongoDB-green" alt="Stack"/> <img src="https://img.shields.io/badge/auth-JWT%20%2B%20bcrypt-blue" alt="JWT and bcrypt"/> <img src="https://img.shields.io/badge/status-student%20software%20project-purple" alt="Status"/></p>
 
 ## What this is
 
@@ -34,13 +34,13 @@ Feedback / operational records
 - menu CRUD
 - order creation and status management
 - feedback handling
-- JWT-based administrator authentication
-- protected routes
+- JWT-based administrator login and protected management routes
+- bcrypt password hashing and one-time bootstrap-token protection
 - frontend integration structure where present
 
 ## Run locally
 
-Check the repository's package scripts and environment template before starting. Never commit production credentials; use local environment variables.
+Install backend dependencies with `cd server && npm install`, configure `server/.env` from `.env.example`, and follow the backend setup instructions. Never commit production credentials.
 
 ## Portfolio value
 
