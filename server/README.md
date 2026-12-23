@@ -1,106 +1,41 @@
 # Restaurant Order Management Backend
 
-This is the backend API for your restaurant order management system, built with **Node.js**, **Express**, and **MongoDB**. It is structured using the MVC pattern for professional scalability and maintainability.
+Node.js / Express API with MongoDB persistence.
 
----
+## Setup
 
-## 📁 Folder Structure
+1. Install a supported Node.js LTS release.
+2. Run `npm install` in this directory.
+3. Copy `.env.example` to `.env`.
+4. Set a MongoDB URI, a random JWT secret of at least 32 characters, and a separate random bootstrap token.
+5. Start with `npm start`; run the built-in tests with `npm test`.
 
-```
-server/
-├── controllers/      # Route logic (business logic)
-├── models/           # Mongoose data models (schemas)
-├── routes/           # Express route definitions
-├── .env              # Environment variables (not committed)
-├── .env.example      # Example environment file for setup
-├── server.js         # Main entry point
-└── README.md         # Project documentation
-```
+Never commit `.env`, credentials, or production database dumps.
 
----
+## First administrator
 
-## ⚙️ Installation & Setup
+The first administrator is created once through `POST /api/admins/bootstrap`. Supply `x-admin-bootstrap-token` matching `ADMIN_BOOTSTRAP_TOKEN`, and a JSON body containing `username`, `password` (at least 12 characters), and optional `email`. Bootstrap closes after the first admin exists.
 
-1. **Clone the repository:**
-   ```bash
-   git clone <your-repo-url>
-   cd <project-root>/server
-   ```
+Passwords are hashed with bcrypt before persistence. Existing legacy plaintext admin passwords are upgraded to bcrypt on a successful login; rotate credentials after migration if the old database was exposed.
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+## Authentication
 
-3. **Setup environment variables:**
-   - Copy `.env.example` to `.env`
-   - Fill in your MongoDB URI and desired PORT.
+Log in through `POST /api/admins/login` with username and password. The response contains a one-hour JWT. Send it as `Authorization: Bearer <token>`.
 
-   Example `.env`:
-   ```
-   MONGO_URI=mongodb://localhost:27017/restaurant_order_db
-   PORT=5000
-   ```
+Admin listing, menu creation, order listing, and order-status updates require a valid JWT. Public menu reads, order creation, and feedback submission remain available to support the customer workflow.
 
-4. **Start the server:**
-   ```bash
-   npm start
-   ```
-   The server will run on `http://localhost:5000` by default.
+## Endpoints
 
----
+- `GET /api/menu` — public menu
+- `POST /api/menu` — authenticated menu creation
+- `POST /api/orders` — customer order creation
+- `GET /api/orders` — authenticated order listing
+- `PATCH /api/orders/:id/status` — authenticated status update
+- `POST /api/feedback` — feedback submission
+- `POST /api/admins/bootstrap` — one-time token-protected first-admin creation
+- `POST /api/admins/login` — administrator login
+- `GET /api/admins` — authenticated admin listing; passwords are never returned
 
-## 📚 API Endpoints
+## Remaining deployment work
 
-### Menu
-
-- `GET /api/menu` — Get all menu items
-- `POST /api/menu` — Add a new menu item
-
-### Orders
-
-- `GET /api/orders` — Get all orders
-- `POST /api/orders` — Create a new order
-- `PATCH /api/orders/:id/status` — Update order status
-
-### Feedback
-
-- `GET /api/feedback` — Get all feedback
-- `POST /api/feedback` — Submit feedback
-
-### Admin
-
-- `GET /api/admins` — Get all admins
-- `POST /api/admins` — Create a new admin
-
----
-
-## 🔐 Environment Variables
-
-| Variable   | Description                   |
-|------------|------------------------------|
-| MONGO_URI  | MongoDB connection string    |
-| PORT       | Port to run the server on    |
-
----
-
-## ✨ Contributing
-
-- Fork, branch, and make a pull request for contributions.
-- Use meaningful commit messages and keep code modular.
-
----
-
-## 🛡️ Security Notes
-
-- **Passwords are stored in plain text for demonstration.**  
-  Use hashing (e.g., bcrypt) for production.
-- Never commit your real `.env` file.
-
----
-
-## 📄 License
-
-MIT
-
----
+This is a student software project, not a production deployment. Before public deployment, configure restrictive CORS origins, TLS, rate limits and monitoring; review customer-data retention and access policies; and run dependency/security scans. The static bootstrap secret is a one-time setup control, not a substitute for a managed identity system.
