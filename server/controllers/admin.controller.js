@@ -17,7 +17,7 @@ exports.bootstrapAdmin = async (req, res, next) => {
     if (await Admin.exists({})) {
       return res.status(409).json({ error: 'Bootstrap is closed because an admin already exists' });
     }
-    const { username, password, email } = req.body;
+    const { username, password, email } = req.body || {};
     if (typeof username !== 'string' || !username.trim() ||
         typeof password !== 'string' || password.length < 12) {
       return res.status(400).json({ error: 'A username and password of at least 12 characters are required' });
@@ -31,7 +31,7 @@ exports.bootstrapAdmin = async (req, res, next) => {
 
 exports.login = async (req, res, next) => {
   try {
-    const { username, password } = req.body;
+    const { username, password } = req.body || {};
     if (typeof username !== 'string' || typeof password !== 'string') {
       return res.status(400).json({ error: 'Username and password are required' });
     }
