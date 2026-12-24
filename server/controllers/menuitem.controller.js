@@ -1,23 +1,22 @@
 const MenuItem = require('../models/menuItem.model');
 const { validateMenuItemPayload } = require('../utils/requestValidation');
 
-exports.getAllMenuItems = async (req, res, next) => {
+exports.getAllMenuItems = async (_req, res) => {
   try {
-    const menu = await MenuItem.find();
-    return res.json(menu);
-  } catch (error) {
-    return next(error);
+    return res.json(await MenuItem.find().sort({ category: 1, name: 1 }).lean());
+  } catch {
+    return res.status(500).json({ error: 'Unable to retrieve menu' });
   }
 };
 
-exports.createMenuItem = async (req, res, next) => {
+exports.createMenuItem = async (req, res) => {
+  const parsed = validateMenuItemPayload(req.body);
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
   try {
-    const validation = validateMenuItemPayload(req.body);
-    if (validation.error) return res.status(400).json({ error: validation.error });
-    const menuItem = new MenuItem(validation.value);
-    await menuItem.save();
-    return res.status(201).json(menuItem);
+    const item = await MenuItem.create(parsed.value);
+    return res.status(201).json(item);
   } catch (error) {
-    return next(error);
+    if (error && error.name === 'ValidationError') return res.status(400).json({ error: 'Invalid menu item' });
+    return res.status(500).json({ error: 'Unable to create menu item' });
   }
 };
