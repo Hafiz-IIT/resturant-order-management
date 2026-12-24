@@ -8,7 +8,7 @@ function validateOrderPayload(body) {
   const tableNumber = body.tableNumber;
   const items = body.items;
   if (!customerName || customerName.length > 100) return { error: 'customerName must contain 1-100 characters' };
-  if (!Number.isInteger(tableNumber) || tableNumber < 1 || tableNumber > 500) {
+  if (typeof tableNumber !== 'number' || !Number.isInteger(tableNumber) || tableNumber < 1 || tableNumber > 500) {
     return { error: 'tableNumber must be an integer between 1 and 500' };
   }
   if (!Array.isArray(items) || items.length < 1 || items.length > 30) {
@@ -19,7 +19,7 @@ function validateOrderPayload(body) {
     if (!isPlainObject(item)) return { error: 'each order item must be an object' };
     const name = typeof item.name === 'string' ? item.name.trim() : '';
     if (!name || name.length > 120) return { error: 'item name must contain 1-120 characters' };
-    if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100) {
+    if (typeof item.quantity !== 'number' || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100) {
       return { error: 'item quantity must be an integer between 1 and 100' };
     }
     normalizedItems.push({ name, quantity: item.quantity });
@@ -50,7 +50,7 @@ function validateFeedbackPayload(body) {
   const customerName = typeof body.customerName === 'string' ? body.customerName.trim() : '';
   const comment = body.comment === undefined ? '' : body.comment;
   if (!customerName || customerName.length > 100) return { error: 'customerName must contain 1-100 characters' };
-  if (!Number.isInteger(body.rating) || body.rating < 1 || body.rating > 5) {
+  if (typeof body.rating !== 'number' || !Number.isInteger(body.rating) || body.rating < 1 || body.rating > 5) {
     return { error: 'rating must be an integer between 1 and 5' };
   }
   if (typeof comment !== 'string' || comment.length > 1000) {
