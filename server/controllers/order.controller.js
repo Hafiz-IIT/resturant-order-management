@@ -1,4 +1,5 @@
 const Order = require('../models/order.model');
+const { validateOrderPayload } = require('../utils/requestValidation');
 
 exports.getAllOrders = async (req, res, next) => {
   try {
@@ -11,7 +12,9 @@ exports.getAllOrders = async (req, res, next) => {
 
 exports.createOrder = async (req, res, next) => {
   try {
-    const order = new Order(req.body);
+    const validation = validateOrderPayload(req.body);
+    if (validation.error) return res.status(400).json({ error: validation.error });
+    const order = new Order(validation.value);
     await order.save();
     return res.status(201).json(order);
   } catch (error) {
@@ -22,7 +25,7 @@ exports.createOrder = async (req, res, next) => {
 exports.updateOrderStatus = async (req, res, next) => {
   try {
     const { status } = req.body;
-    if (typeof status !== 'string' || !status.trim()) {
+    if (typeof status !== 'string' || !status.trim() || status.trim().length > 40) {
       return res.status(400).json({ error: 'A non-empty status is required' });
     }
     const order = await Order.findByIdAndUpdate(
