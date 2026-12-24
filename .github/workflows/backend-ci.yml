@@ -23,3 +23,6 @@ jobs:
           node-version: 20
       - run: npm install
       - run: npm test
+      - name: Build API container
+        working-directory: .
+        run: docker build -f server/Dockerfile -t restaurant-api:ci server
