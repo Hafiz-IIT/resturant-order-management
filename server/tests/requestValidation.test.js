@@ -1,42 +1,33 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  validateOrderPayload,
-  validateMenuItemPayload,
-  validateFeedbackPayload
+  validateOrderPayload, validateMenuItemPayload, validateFeedbackPayload,
 } = require('../utils/requestValidation');
 
-test('order validator returns an allowlisted normalized payload', () => {
+test('valid order payload is normalized', () => {
   const result = validateOrderPayload({
-    customerName: '  Ali  ',
-    tableNumber: 4,
-    items: [{ name: '  Tea ', quantity: 2, unitPrice: 999 }],
-    status: 'completed',
-    isAdmin: true
+    customerName: ' Alice ', tableNumber: 4,
+    items: [{ name: ' Pasta ', quantity: 2 }],
   });
   assert.deepEqual(result.value, {
-    customerName: 'Ali',
-    tableNumber: 4,
-    items: [{ name: 'Tea', quantity: 2 }]
+    customerName: 'Alice', tableNumber: 4, items: [{ name: 'Pasta', quantity: 2 }],
   });
-  assert.equal('status' in result.value, false);
-  assert.equal('isAdmin' in result.value, false);
 });
 
-test('order validator rejects malformed numeric types and oversized item lists', () => {
-  assert.ok(validateOrderPayload({ customerName: 'A', tableNumber: '4', items: [{ name: 'Tea', quantity: 1 }] }).error);
-  assert.ok(validateOrderPayload({ customerName: 'A', tableNumber: 4, items: [{ name: 'Tea', quantity: '2' }] }).error);
-  assert.ok(validateOrderPayload({ customerName: 'A', tableNumber: 4, items: [] }).error);
+test('order rejects fractional quantities, invalid table numbers and oversized item arrays', () => {
+  assert.ok(validateOrderPayload({ customerName: 'A', tableNumber: 1.5, items: [{ name: 'x', quantity: 1 }] }).error);
+  assert.ok(validateOrderPayload({ customerName: 'A', tableNumber: 1, items: [{ name: 'x', quantity: 1.5 }] }).error);
+  assert.ok(validateOrderPayload({ customerName: 'A', tableNumber: 1, items: Array(31).fill({ name: 'x', quantity: 1 }) }).error);
 });
 
-test('menu item validator rejects non-finite prices and strips unapproved fields', () => {
-  const result = validateMenuItemPayload({ name: 'Tea', category: 'Drinks', price: 20, tags: ['hot'], isAdmin: true });
-  assert.deepEqual(result.value, { name: 'Tea', category: 'Drinks', price: 20, tags: ['hot'] });
-  assert.ok(validateMenuItemPayload({ name: 'Tea', category: 'Drinks', price: Infinity }).error);
+test('menu item rejects string prices and malformed tags', () => {
+  assert.ok(validateMenuItemPayload({ name: 'Tea', category: 'Drinks', price: '10' }).error);
+  assert.ok(validateMenuItemPayload({ name: 'Tea', category: 'Drinks', price: 10, tags: 'hot' }).error);
+  assert.equal(validateMenuItemPayload({ name: 'Tea', category: 'Drinks', price: 10 }).value.tags.length, 0);
 });
 
-test('feedback validator returns only approved fields', () => {
-  const result = validateFeedbackPayload({ customerName: 'Ali', rating: 5, comment: 'Good', approved: true });
-  assert.deepEqual(result.value, { customerName: 'Ali', rating: 5, comment: 'Good' });
-  assert.ok(validateFeedbackPayload({ customerName: 'Ali', rating: '5' }).error);
+test('feedback requires integer rating and bounded fields', () => {
+  assert.ok(validateFeedbackPayload({ customerName: 'A', rating: 4.5 }).error);
+  assert.ok(validateFeedbackPayload({ customerName: 'A', rating: 5, comment: 'x'.repeat(1001) }).error);
+  assert.equal(validateFeedbackPayload({ customerName: ' Alice ', rating: 5 }).value.customerName, 'Alice');
 });

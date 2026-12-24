@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const menuItemController = require('../controllers/menuitem.controller');
-const requireAdmin = require('../middleware/requireAdmin');
+const authenticateAdmin = require('../middleware/auth.middleware');
 
 router.get('/', menuItemController.getAllMenuItems);
-router.post('/', requireAdmin, menuItemController.createMenuItem);
+router.post('/', authenticateAdmin, menuItemController.createMenuItem);
 
 module.exports = router;
