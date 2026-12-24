@@ -20,5 +20,9 @@ jobs:
         run: |
           set -euo pipefail
           find . -type f -name "*.js" -not -path "./.git/*" -not -path "*/node_modules/*" -print0 | xargs -0 -n1 node --check
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm install --ignore-scripts --no-audit --no-fund
       - name: Run security utility tests
-        run: node --test server/tests/*.test.js
+        working-directory: server
+        run: node --test tests/*.test.js
